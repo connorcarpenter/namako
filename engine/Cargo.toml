@@ -87,7 +87,6 @@ required-features = ["libtest"]
 [[test]]
 name = "tracing"
 required-features = ["tracing"]
-harness = false
 
 [lints]
 workspace = true

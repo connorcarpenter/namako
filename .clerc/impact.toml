@@ -9,8 +9,8 @@
 [suite]
 id = "namako"
 checks = ["bench:namako-benches:namako", "bench:namako-benches:parsing", "live:host:namako_cli:update_git", "lint:clippy", "lint:clippy:engine_features", "lint:fmt", "test:namako_cli:namako", "test:namako_codegen:example", "test:namako_codegen:namako_codegen", "test:namako_codegen:two_worlds", "test:namako_engine:cli", "test:namako_engine:docstring", "test:namako_engine:evidence", "test:namako_engine:fail_fast", "test:namako_engine:filter", "test:namako_engine:from_str_and_parameter", "test:namako_engine:libtest", "test:namako_engine:namako_engine", "test:namako_engine:output", "test:namako_engine:result", "test:namako_engine:tracing"]
-always_run = ["lint:fmt", "lint:clippy", "lint:clippy:engine_features"]
-floor = ["lint:fmt", "lint:clippy", "lint:clippy:engine_features"]
+always_run = ["lint:fmt", "lint:clippy"]
+floor = ["lint:fmt", "lint:clippy"]
 
 [cargo_targets]
 prefix = "test"
@@ -130,11 +130,11 @@ depends_on = []
 
 [[rung]]
 level = 0
-checks = ["lint:clippy", "lint:clippy:engine_features", "lint:fmt"]
+checks = ["lint:clippy", "lint:fmt"]
 
 [[rung]]
 level = 1
-checks = ["test:namako_cli:namako", "test:namako_codegen:namako_codegen", "test:namako_engine:namako_engine"]
+checks = ["lint:clippy:engine_features", "test:namako_cli:namako", "test:namako_codegen:namako_codegen", "test:namako_engine:namako_engine"]
 
 [[rung]]
 level = 2
