@@ -1,0 +1,5 @@
+error: unknown priority `urgent`: expected `high`, `normal`, or `low`
+ --> tests/ui/priority_unknown.rs:1:27
+  |
+1 | #[namako_engine::priority(urgent)]
+  |                           ^^^^^^

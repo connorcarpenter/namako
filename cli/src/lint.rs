@@ -74,6 +74,12 @@ pub fn run(args: LintArgs) -> Result<()> {
         eprintln!("Read {} feature file(s) successfully", features.len());
     }
 
+    // Step 2.5: Validate `@priority-*` tags (unknown name is a lint error)
+    for (path, content) in &features {
+        namako_engine::priority::validate_source(content)
+            .map_err(|e| anyhow::anyhow!("Invalid priority tag in {path}: {e}"))?;
+    }
+
     // Step 3: Fetch adapter manifest
     let registry = fetch_adapter_manifest(&args.adapter_cmd)?;
     if args.verbose {

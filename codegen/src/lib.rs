@@ -152,6 +152,7 @@
 mod attribute;
 mod npap;
 mod parameter;
+mod priority;
 mod world;
 
 // TODO: Remove once tests run without complains about it.
@@ -279,6 +280,27 @@ macro_rules! steps {
 }
 
 steps!(given, when, then);
+
+/// Declare a test's scheduling priority: `high`, `normal`, or `low`.
+///
+/// The annotated function is kept unchanged; its module path and priority
+/// are registered in the engine's `inventory` listing, which a test binary
+/// can enumerate (`priority::registered_priorities`) to report declared
+/// priorities in its manifest without running any test. Unannotated tests
+/// are `normal` by absence. An unknown priority name is a compile error.
+///
+/// # Example
+///
+/// ```rust
+/// #[namako_engine::priority(low)]
+/// fn slow_soak() {}
+/// ```
+#[proc_macro_attribute]
+pub fn priority(args: TokenStream, input: TokenStream) -> TokenStream {
+    priority::priority(args.into(), input.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
 
 /// Derive macro for implementing a [`World`] trait.
 ///
