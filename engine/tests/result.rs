@@ -2,7 +2,7 @@ mod test_utils;
 
 use namako_engine::{StatsWriter as _, World as _, given, then, when};
 
-use test_utils::{World, WorldMut, WorldRef};
+use test_utils::{World, WorldMut, WorldRef}; // drill: comment-only vehicle
 
 #[given("ok")]
 #[when("ok")]
@@ -41,4 +41,11 @@ async fn fails() {
     assert_eq!(writer.skipped_steps(), 0);
     assert_eq!(writer.failed_steps(), 3);
     assert_eq!(writer.parsing_errors(), 0);
+}
+
+/// Queue drill red vehicle: fails by construction. The merge robot must
+/// refuse the batch and return the card; this never lands.
+#[test]
+fn queue_drill_red_by_construction() {
+    assert!(false, "queue drill red");
 }
