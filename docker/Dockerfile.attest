@@ -1,0 +1,21 @@
+# namako-canonical-ci image, built by Nydus image_recipe from origin/main.
+# Context source must be named namako, side by side with nothing else: namako has
+# no sibling path dependency (its path deps stay inside the repo: engine, codegen,
+# cli, benches), so the image carries no other repo.
+# The pinned nightly lives in rust-toolchain.toml. Cargo auto-installs it as root
+# here, so it sits in the root-owned RUSTUP_HOME, readable by the attest user.
+# git runs the update subprocess tests; procps provides the kill executable.
+FROM rust:1.98.0-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates procps \
+    && rm -rf /var/lib/apt/lists/*
+COPY namako /namako
+RUN cd /namako && cargo --version && rustc --version
+# Permission fixtures must run unprivileged. Cargo's registry is shared with
+# the base image; source and target directories belong to attest.
+RUN useradd -m -u 10000 attest \
+    && chown -R attest:attest /namako /usr/local/cargo
+ENV CARGO_HOME=/usr/local/cargo CARGO_BUILD_JOBS=2
+USER attest
+WORKDIR /namako
+RUN cargo fetch --locked
