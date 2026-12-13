@@ -75,14 +75,30 @@ tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3.16", optional = true }
 
 [dev-dependencies]
+namako_engine = { path = ".", features = ["macros"] }
 rand = "0.9"
+serde_json = "1"
 serial_test = "3.0"
 tempfile = "3.2"
 tokio = { version = "1.40", features = ["macros", "rt-multi-thread", "sync", "time"] }
+trybuild = "1"
+
+[[bin]]
+name = "priority_fixture"
+path = "src/bin/priority_fixture.rs"
+required-features = ["macros", "npap"]
 
 [[test]]
 name = "libtest"
 required-features = ["libtest"]
+
+[[test]]
+name = "priority_compile_fail"
+required-features = ["macros"]
+
+[[test]]
+name = "priority_manifest"
+required-features = ["macros", "npap"]
 
 [[test]]
 name = "tracing"

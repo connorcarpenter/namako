@@ -8,7 +8,7 @@
 # fan-out from those roots, including when a dependency change reaches a package.
 [suite]
 id = "namako"
-checks = ["bench:namako-benches:namako", "bench:namako-benches:parsing", "live:host:namako_cli:update_git", "lint:clippy", "lint:clippy:engine_features", "lint:fmt", "test:namako_cli:namako", "test:namako_codegen:example", "test:namako_codegen:namako_codegen", "test:namako_codegen:two_worlds", "test:namako_engine:cli", "test:namako_engine:docstring", "test:namako_engine:evidence", "test:namako_engine:fail_fast", "test:namako_engine:filter", "test:namako_engine:from_str_and_parameter", "test:namako_engine:libtest", "test:namako_engine:namako_engine", "test:namako_engine:output", "test:namako_engine:result", "test:namako_engine:tracing"]
+checks = ["bench:namako-benches:namako", "bench:namako-benches:parsing", "live:host:namako_cli:update_git", "lint:clippy", "lint:clippy:engine_features", "lint:fmt", "test:namako_cli:namako", "test:namako_codegen:example", "test:namako_codegen:namako_codegen", "test:namako_codegen:two_worlds", "test:namako_engine:cli", "test:namako_engine:docstring", "test:namako_engine:evidence", "test:namako_engine:fail_fast", "test:namako_engine:filter", "test:namako_engine:from_str_and_parameter", "test:namako_engine:libtest", "test:namako_engine:namako_engine", "test:namako_engine:output", "test:namako_engine:priority_compile_fail", "test:namako_engine:priority_manifest", "test:namako_engine:result", "test:namako_engine:tracing"]
 always_run = ["lint:fmt", "lint:clippy"]
 floor = ["lint:fmt", "lint:clippy"]
 
@@ -70,6 +70,14 @@ to = "test:namako_engine:output"
 
 [[edge]]
 from = "engine/"
+to = "test:namako_engine:priority_compile_fail"
+
+[[edge]]
+from = "engine/"
+to = "test:namako_engine:priority_manifest"
+
+[[edge]]
+from = "engine/"
 to = "test:namako_engine:result"
 
 [[edge]]
@@ -96,6 +104,10 @@ to = "test:namako_codegen:namako_codegen"
 [[edge]]
 from = "codegen/"
 to = "test:namako_codegen:two_worlds"
+
+[[edge]]
+from = "codegen/"
+to = "test:namako_engine:priority_compile_fail"
 
 [[package]]
 name = "namako_cli"
@@ -138,7 +150,7 @@ checks = ["lint:clippy:engine_features", "test:namako_cli:namako", "test:namako_
 
 [[rung]]
 level = 2
-checks = ["test:namako_codegen:example", "test:namako_codegen:two_worlds", "test:namako_engine:cli", "test:namako_engine:docstring", "test:namako_engine:evidence", "test:namako_engine:fail_fast", "test:namako_engine:filter", "test:namako_engine:from_str_and_parameter", "test:namako_engine:libtest", "test:namako_engine:output", "test:namako_engine:result", "test:namako_engine:tracing"]
+checks = ["test:namako_codegen:example", "test:namako_codegen:two_worlds", "test:namako_engine:cli", "test:namako_engine:docstring", "test:namako_engine:evidence", "test:namako_engine:fail_fast", "test:namako_engine:filter", "test:namako_engine:from_str_and_parameter", "test:namako_engine:libtest", "test:namako_engine:output", "test:namako_engine:priority_compile_fail", "test:namako_engine:priority_manifest", "test:namako_engine:result", "test:namako_engine:tracing"]
 
 [[rung]]
 level = 3
@@ -179,6 +191,14 @@ argv = ["cargo", "test", "--locked", "-p", "namako_codegen", "--test", "example"
 [[leg]]
 checks = ["test:namako_engine:tracing"]
 argv = ["cargo", "test", "--locked", "-p", "namako_engine", "--test", "tracing", "--features", "tracing", "--no-fail-fast"]
+
+[[leg]]
+checks = ["test:namako_engine:priority_manifest"]
+argv = ["cargo", "test", "--locked", "-p", "namako_engine", "--test", "priority_manifest", "--features", "npap", "--no-fail-fast"]
+
+[[leg]]
+checks = ["test:namako_engine:priority_compile_fail"]
+argv = ["cargo", "test", "--locked", "-p", "namako_engine", "--test", "priority_compile_fail", "--no-fail-fast"]
 
 [[leg]]
 checks = ["live:host:namako_cli:update_git"]
