@@ -30,8 +30,8 @@ impl<'a> WorldRef<'a> {
     }
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+#[tokio::test]
+async fn tracing() {
     // One out-of-span event, once. A repeating ticker raced the 1s steps:
     // a step that started late under load caught a second tick and broke
     // the expected output.
@@ -67,17 +67,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let non_deterministic = Regex::new(
         " ([^\"\\n\\s]*)[/\\\\]([A-z1-9-_]*)\\.(feature|rs)(:\\d+:\\d+)?\
              |\\s?\n",
-    )?;
+    )
+    .expect("regex compiles");
 
     assert_eq!(
         non_deterministic.replace_all(String::from_utf8_lossy(&out).as_ref(), ""),
         non_deterministic.replace_all(
-            &fs::read_to_string("tests/features/tracing/correct.stdout")?,
+            &fs::read_to_string("tests/features/tracing/correct.stdout")
+                .expect("golden output reads"),
             "",
         ),
     );
-
-    Ok(())
 }
 
 #[given("step {int}")]
