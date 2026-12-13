@@ -271,12 +271,11 @@ pub fn registered_priorities() -> Vec<TestPriorityEntry> {
     // Refuse conflicting duplicates instead of listing both.
     for window in entries.windows(2) {
         let [a, b] = window else { continue };
-        match (a.test_id == b.test_id, a.priority != b.priority) {
-            (true, true) => {
-                panic!("conflicting priority registrations for `{}`", a.test_id);
-            }
-            _ => {}
-        }
+        assert!(
+            a.test_id != b.test_id || a.priority == b.priority,
+            "conflicting priority registrations for `{}`",
+            a.test_id
+        );
     }
     entries.dedup();
     entries

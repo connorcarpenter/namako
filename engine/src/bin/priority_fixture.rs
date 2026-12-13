@@ -27,7 +27,7 @@ Feature: Priority fixture
     Given a step
 ";
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Reference the fixture tests so they are not dead code; the manifest
     // is reporting-only and never runs them.
     let _fixture_tests: [fn(); 4] = [rust_high, rust_normal, rust_low, rust_untagged];
@@ -39,9 +39,8 @@ fn main() {
         "usage: priority_fixture manifest"
     );
 
-    namako_engine::priority::validate_source(FEATURE).expect("fixture tags validate");
-    let feature = gherkin::Feature::parse(FEATURE, gherkin::GherkinEnv::default())
-        .expect("fixture feature parses");
+    namako_engine::priority::validate_source(FEATURE).map_err(std::io::Error::other)?;
+    let feature = gherkin::Feature::parse(FEATURE, gherkin::GherkinEnv::default())?;
 
     // Registered Rust tests come from the inventory listing; the untagged
     // test is this fixture's own `--list` equivalent, resolved through
@@ -68,8 +67,6 @@ fn main() {
     let mut registry =
         namako_engine::npap::SemanticStepRegistry::new_with_params(vec![binding], vec![]);
     registry.test_priorities = test_priorities;
-    println!(
-        "{}",
-        serde_json::to_string(&registry).expect("registry serializes")
-    );
+    println!("{}", serde_json::to_string(&registry)?);
+    Ok(())
 }
