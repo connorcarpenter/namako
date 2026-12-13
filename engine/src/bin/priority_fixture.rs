@@ -42,22 +42,17 @@ fn main() {
     let feature = gherkin::Feature::parse(FEATURE, gherkin::GherkinEnv::default())
         .expect("fixture feature parses");
 
-    let mut test_priorities: Vec<namako_engine::priority::TestPriorityEntry> = [
-        "rust_high",
-        "rust_normal",
-        "rust_low",
-        "rust_untagged",
-    ]
-    .into_iter()
-    .map(|test_id| namako_engine::priority::TestPriorityEntry {
-        priority: namako_engine::priority::lookup(test_id),
-        test_id: test_id.to_owned(),
-    })
-    .collect();
+    let mut test_priorities: Vec<namako_engine::priority::TestPriorityEntry> =
+        ["rust_high", "rust_normal", "rust_low", "rust_untagged"]
+            .into_iter()
+            .map(|test_id| namako_engine::priority::TestPriorityEntry {
+                priority: namako_engine::priority::lookup(test_id),
+                test_id: test_id.to_owned(),
+            })
+            .collect();
     test_priorities.extend(namako_engine::priority::scenario_priorities(&feature));
 
-    let mut registry =
-        namako_engine::npap::SemanticStepRegistry::new_with_params(vec![], vec![]);
+    let mut registry = namako_engine::npap::SemanticStepRegistry::new_with_params(vec![], vec![]);
     registry.test_priorities = test_priorities;
     println!(
         "{}",

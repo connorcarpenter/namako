@@ -125,8 +125,8 @@ fn validate_scenario(scenario: &gherkin::Scenario) -> Result<(), String> {
 /// when the source is untrusted.
 #[must_use]
 pub fn scenario_priorities(feature: &gherkin::Feature) -> Vec<TestPriorityEntry> {
-    let feature_priority = declared_priority(&feature.tags)
-        .expect("validate_feature first: unknown @priority-* tag");
+    let feature_priority =
+        declared_priority(&feature.tags).expect("validate_feature first: unknown @priority-* tag");
     let mut entries = Vec::new();
     let mut collect = |scenario: &gherkin::Scenario, rule_priority: Option<TestPriority>| {
         let priority = declared_priority(&scenario.tags)
@@ -143,8 +143,8 @@ pub fn scenario_priorities(feature: &gherkin::Feature) -> Vec<TestPriorityEntry>
         collect(scenario, None);
     }
     for rule in &feature.rules {
-        let rule_priority = declared_priority(&rule.tags)
-            .expect("validate_feature first: unknown @priority-* tag");
+        let rule_priority =
+            declared_priority(&rule.tags).expect("validate_feature first: unknown @priority-* tag");
         for scenario in &rule.scenarios {
             collect(scenario, rule_priority);
         }
