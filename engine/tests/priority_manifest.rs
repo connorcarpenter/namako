@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::process::Command;
 
-fn fixture_manifest() -> namako_engine::SemanticStepRegistry {
+fn fixture_manifest() -> namako_engine::npap::SemanticStepRegistry {
     let output = Command::new(env!("CARGO_BIN_EXE_priority_fixture"))
         .arg("manifest")
         .output()
@@ -56,10 +56,20 @@ fn manifest_lists_all_five_priorities() {
 
 #[test]
 fn priorities_do_not_enter_registry_hash() {
+    // The registry hash is computed at construction over bindings only
+    // (`RegistryForHashing` has no priority field); priorities reported in
+    // the manifest are assigned afterwards and never change it.
     let mut with_priorities = fixture_manifest();
-    let hash_with = with_priorities.hash().expect("hash computes");
+    assert!(!with_priorities.test_priorities.is_empty());
+    let hash_with = with_priorities.step_registry_hash.clone();
+
     let priorities = std::mem::take(&mut with_priorities.test_priorities);
-    assert!(!priorities.is_empty());
-    let hash_without = with_priorities.hash().expect("hash computes");
-    assert_eq!(hash_with, hash_without);
+    let without_priorities =
+        namako_engine::npap::SemanticStepRegistry::new_with_params(
+            with_priorities.bindings.clone(),
+            vec![],
+        );
+    assert_eq!(hash_with, without_priorities.step_registry_hash);
+    assert_eq!(with_priorities.bindings, without_priorities.bindings);
+    let _ = priorities;
 }

@@ -2,7 +2,7 @@
 //! (`engine/tests/priority_manifest.rs`).
 //!
 //! Prints the adapter manifest JSON the same way a real NPAP adapter does:
-//! `priority_fixture manifest` emits a [`namako_engine::SemanticStepRegistry`]
+//! `priority_fixture manifest` emits a [`namako_engine::npap::SemanticStepRegistry`]
 //! whose `test_priorities` list every fixture test. Rust tests resolve through
 //! the engine's priority registry (unregistered tests default to `normal`);
 //! the scenario resolves through the Gherkin tag rules in
@@ -56,7 +56,8 @@ fn main() {
     .collect();
     test_priorities.extend(namako_engine::priority::scenario_priorities(&feature));
 
-    let mut registry = namako_engine::SemanticStepRegistry::new_with_params(vec![], vec![]);
+    let mut registry =
+        namako_engine::npap::SemanticStepRegistry::new_with_params(vec![], vec![]);
     registry.test_priorities = test_priorities;
     println!(
         "{}",

@@ -11,7 +11,7 @@
 //!   `@priority-*` tag is a lint error, never a silent normal.
 //!
 //! The adapter manifest carries both as
-//! [`SemanticStepRegistry::test_priorities`](crate::SemanticStepRegistry),
+//! [`SemanticStepRegistry::test_priorities`](crate::npap::SemanticStepRegistry),
 //! excluded from the registry hash like `custom_parameters`.
 
 use std::str::FromStr;

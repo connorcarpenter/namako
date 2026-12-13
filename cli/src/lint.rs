@@ -77,7 +77,7 @@ pub fn run(args: LintArgs) -> Result<()> {
     // Step 2.5: Validate `@priority-*` tags (unknown name is a lint error)
     for (path, content) in &features {
         namako_engine::priority::validate_source(content)
-            .with_context(|| format!("Invalid priority tag in {path}"))?;
+            .map_err(|e| anyhow::anyhow!("Invalid priority tag in {path}: {e}"))?;
     }
 
     // Step 3: Fetch adapter manifest
