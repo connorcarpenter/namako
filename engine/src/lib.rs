@@ -154,6 +154,7 @@ pub mod feature;
 pub(crate) mod future;
 mod namako;
 pub mod parser;
+pub mod priority;
 pub mod runner;
 pub mod step;
 pub mod tag;
@@ -176,7 +177,7 @@ pub mod tracing;
 pub use gherkin;
 #[cfg(feature = "macros")]
 #[doc(inline)]
-pub use namako_codegen::{Parameter, World, given, then, when};
+pub use namako_codegen::{Parameter, World, given, priority, then, when};
 
 #[cfg(feature = "macros")]
 #[doc(inline)]

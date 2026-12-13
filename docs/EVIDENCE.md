@@ -38,6 +38,25 @@ empty executed fields. Otherwise `run` receives the exact captures, docstring
 and table, and the executed payload hash is derived from those dispatched
 values, never echoed from the plan.
 
+## Test priority declaration
+
+A test declares its scheduling priority so selection can defer `low` tests
+without running any test to learn it (rollout step 1 of
+`plan/TEST_PRIORITY.md`).
+
+- Rust: `#[namako_engine::priority(high|normal|low)]` on the test function
+  registers the bare function name and priority in the engine's `inventory`
+  listing; an unregistered test is `normal` by absence. An unknown name
+  (`#[namako_engine::priority(urgent)]`) is a compile error.
+- Gherkin: `@priority-high`, `@priority-normal`, `@priority-low` tags,
+  innermost-wins (scenario > rule > feature), untagged = `normal`. An
+  unknown `@priority-*` tag is a `namako lint` error, never a silent
+  `normal`.
+- Manifest: the adapter registry carries `test_priorities`
+  (`[{test_id, priority}]`; Rust id = function name, scenario id =
+  `<feature name>::<scenario name>`), reported without running tests and
+  excluded from `step_registry_hash` like `custom_parameters`.
+
 ## Stable identity
 
 Scenario keys are the engine's id-tag keys. A Scenario Outline plans one

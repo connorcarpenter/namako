@@ -437,6 +437,14 @@ pub struct SemanticStepRegistry {
     /// Not included in `step_registry_hash`. Defaults to empty (built-in params only).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub custom_parameters: Vec<CustomParameterDef>,
+    /// Declared test priorities, reported without running any test
+    /// (`plan/TEST_PRIORITY.md` rollout step 1).
+    ///
+    /// Not included in `step_registry_hash`, like `custom_parameters`:
+    /// reprioritizing a test does not change step bindings. Defaults to
+    /// empty (every test normal).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub test_priorities: Vec<crate::priority::TestPriorityEntry>,
 }
 
 impl SemanticStepRegistry {
@@ -489,11 +497,12 @@ impl SemanticStepRegistry {
             step_registry_hash,
             bindings,
             custom_parameters,
+            test_priorities: Vec::new(),
         }
     }
 }
 
-/// Helper struct for computing registry hash (excludes `step_registry_hash` and `custom_parameters`).
+/// Helper struct for computing registry hash (excludes `step_registry_hash`, `custom_parameters`, and `test_priorities`).
 #[derive(Serialize)]
 struct RegistryForHashing<'a> {
     /// Protocol version echoed from [`NPAP_VERSION`].

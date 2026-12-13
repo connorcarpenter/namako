@@ -23,7 +23,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 [features]
 default = ["macros"]
 # Enables compatibility with Rust libtest (like outputting in its JSON format).
-libtest = ["dep:serde", "dep:serde_json", "timestamps"]
+libtest = ["dep:serde_json", "timestamps"]
 # Enables step attributes and auto-wiring.
 macros = [
     "dep:anyhow",
@@ -36,7 +36,7 @@ timestamps = []
 # Enables integraion with `tracing` crate.
 tracing = ["dep:crossbeam-utils", "dep:tracing", "dep:tracing-subscriber"]
 # Enables NPAP hashing and canonical encoding for Namako v1 pipeline.
-npap = ["dep:blake3", "dep:unicode-normalization", "dep:serde", "dep:serde_json"]
+npap = ["dep:blake3", "dep:unicode-normalization", "dep:serde_json"]
 
 [dependencies]
 clap = { version = "4.3.2", features = ["derive", "env", "wrap_help"] }
@@ -66,7 +66,7 @@ cucumber-expressions = { version = "0.5", features = ["into-regex"], optional = 
 inventory = { version = "0.3", optional = true }
 
 # "libtest" and "npap" features dependencies.
-serde = { version = "1.0.157", features = ["derive"], optional = true }
+serde = { version = "1.0.157", features = ["derive"] }
 serde_json = { version = "1.0.18", optional = true }
 
 # "tracing" feature dependencies.

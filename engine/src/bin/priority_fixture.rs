@@ -28,6 +28,10 @@ Feature: Priority fixture
 ";
 
 fn main() {
+    // Reference the fixture tests so they are not dead code; the manifest
+    // is reporting-only and never runs them.
+    let _fixture_tests: [fn(); 4] = [rust_high, rust_normal, rust_low, rust_untagged];
+
     let args: Vec<String> = std::env::args().collect();
     assert_eq!(
         args.get(1).map(String::as_str),
@@ -52,10 +56,8 @@ fn main() {
     .collect();
     test_priorities.extend(namako_engine::priority::scenario_priorities(&feature));
 
-    let registry = namako_engine::SemanticStepRegistry {
-        test_priorities,
-        ..Default::default()
-    };
+    let mut registry = namako_engine::SemanticStepRegistry::new_with_params(vec![], vec![]);
+    registry.test_priorities = test_priorities;
     println!(
         "{}",
         serde_json::to_string(&registry).expect("registry serializes")
