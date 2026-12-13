@@ -33,11 +33,20 @@ fn manifest_lists_all_five_priorities() {
         .collect();
 
     let expected: BTreeMap<&str, namako_engine::priority::TestPriority> = [
-        ("rust_high", namako_engine::priority::TestPriority::High),
-        ("rust_normal", namako_engine::priority::TestPriority::Normal),
-        ("rust_low", namako_engine::priority::TestPriority::Low),
         (
-            "rust_untagged",
+            "priority_fixture::rust_high",
+            namako_engine::priority::TestPriority::High,
+        ),
+        (
+            "priority_fixture::rust_normal",
+            namako_engine::priority::TestPriority::Normal,
+        ),
+        (
+            "priority_fixture::rust_low",
+            namako_engine::priority::TestPriority::Low,
+        ),
+        (
+            "priority_fixture::rust_untagged",
             namako_engine::priority::TestPriority::Normal,
         ),
         (
@@ -61,11 +70,12 @@ fn priorities_do_not_enter_registry_hash() {
     let hash_with = with_priorities.step_registry_hash.clone();
 
     let priorities = std::mem::take(&mut with_priorities.test_priorities);
+    assert_eq!(priorities.len(), 5);
     let without_priorities = namako_engine::npap::SemanticStepRegistry::new_with_params(
         with_priorities.bindings.clone(),
         vec![],
     );
     assert_eq!(hash_with, without_priorities.step_registry_hash);
     assert_eq!(with_priorities.bindings, without_priorities.bindings);
-    let _ = priorities;
+    assert!(!without_priorities.bindings.is_empty());
 }

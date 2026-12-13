@@ -61,7 +61,7 @@ impl std::fmt::Display for TestPriority {
 /// One manifest entry: a test id and its declared priority.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TestPriorityEntry {
-    /// Stable test identifier (Rust function name, or
+    /// Stable test identifier (Rust full module path, or
     /// `"<feature name>::<scenario name>"` for a Gherkin scenario).
     pub test_id: String,
     /// Declared priority.
@@ -82,10 +82,23 @@ fn declared_priority(tags: &[String]) -> Result<Option<TestPriority>, String> {
     for tag in tags {
         let bare = tag.strip_prefix('@').unwrap_or(tag);
         if let Some(name) = bare.strip_prefix(PRIORITY_TAG_PREFIX) {
-            declared = Some(TestPriority::from_str(name).map_err(|e| format!("{tag}: {e}"))?);
+            let priority = TestPriority::from_str(name).map_err(|e| format!("{tag}: {e}"))?;
+            match declared {
+                Some(existing) if existing != priority => {
+                    return Err(format!("{tag}: conflicting priority tags in one scope"));
+                }
+                _ => declared = Some(priority),
+            }
         }
     }
     Ok(declared)
+}
+
+/// Whether one stored tag declares a priority.
+fn is_priority_tag(tag: &str) -> bool {
+    tag.strip_prefix('@')
+        .unwrap_or(tag)
+        .starts_with(PRIORITY_TAG_PREFIX)
 }
 
 /// Validate every `@priority-*` tag in a feature source, at feature, rule,
@@ -114,7 +127,14 @@ pub fn validate_feature(feature: &gherkin::Feature) -> Result<(), String> {
 fn validate_scenario(scenario: &gherkin::Scenario) -> Result<(), String> {
     declared_priority(&scenario.tags)?;
     for examples in &scenario.examples {
-        declared_priority(&examples.tags)?;
+        // Priority is per-test; an Examples block is not a test. Refuse
+        // loudly instead of validating a tag resolution would ignore.
+        if let Some(tag) = examples.tags.iter().find(|t| is_priority_tag(t)) {
+            return Err(format!(
+                "{tag}: priority tags are not allowed on Examples; \
+                 put @priority-* on the Scenario, Rule, or Feature"
+            ));
+        }
     }
     Ok(())
 }
@@ -159,7 +179,8 @@ pub fn scenario_priorities(feature: &gherkin::Feature) -> Vec<TestPriorityEntry>
 #[cfg(feature = "macros")]
 #[derive(Debug)]
 pub struct PriorityRegistration {
-    /// Bare function name the attribute was applied to.
+    /// Full module path of the annotated function (`module::function`, the
+    /// libtest `--list` form).
     pub test_id: &'static str,
     /// Declared priority.
     pub priority: TestPriority,
@@ -168,12 +189,68 @@ pub struct PriorityRegistration {
 #[cfg(feature = "macros")]
 inventory::collect!(PriorityRegistration);
 
+/// Resolve competing registrations for one test id.
+///
+/// # Panics
+///
+/// Panics when registrations for the same id disagree on priority: a
+/// manifest must refuse loudly instead of reporting an arbitrary one.
+#[cfg(feature = "macros")]
+fn resolve(test_id: &str, matches: Vec<TestPriority>) -> TestPriority {
+    match matches.split_first() {
+        None => TestPriority::Normal,
+        Some((first, rest)) if rest.iter().all(|p| p == first) => *first,
+        Some(_) => panic!("conflicting priority registrations for `{test_id}`"),
+    }
+}
+
 /// Declared priority for a Rust test id, or `normal` when unregistered.
+///
+/// An exact full-path id wins; a bare function name matches by suffix and
+/// panics when same-named tests in different modules disagree.
 #[cfg(feature = "macros")]
 #[must_use]
 pub fn lookup(test_id: &str) -> TestPriority {
-    inventory::iter::<PriorityRegistration>
+    let exact: Vec<TestPriority> = inventory::iter::<PriorityRegistration>
         .into_iter()
-        .find(|registration| registration.test_id == test_id)
-        .map_or_default(|registration| registration.priority)
+        .filter(|r| r.test_id == test_id)
+        .map(|r| r.priority)
+        .collect();
+    if !exact.is_empty() {
+        return resolve(test_id, exact);
+    }
+    let suffix = format!("::{test_id}");
+    let by_name: Vec<TestPriority> = inventory::iter::<PriorityRegistration>
+        .into_iter()
+        .filter(|r| r.test_id.ends_with(&suffix))
+        .map(|r| r.priority)
+        .collect();
+    resolve(test_id, by_name)
+}
+
+/// Every registered Rust priority, sorted by test id: the manifest listing
+/// a test binary prints without running any test. Unregistered tests are
+/// absent (and `normal` by absence; see [`lookup`]).
+#[cfg(feature = "macros")]
+#[must_use]
+pub fn registered_priorities() -> Vec<TestPriorityEntry> {
+    let mut entries: Vec<TestPriorityEntry> = inventory::iter::<PriorityRegistration>
+        .into_iter()
+        .map(|r| TestPriorityEntry {
+            test_id: r.test_id.to_owned(),
+            priority: r.priority,
+        })
+        .collect();
+    entries.sort_by(|a, b| a.test_id.cmp(&b.test_id));
+    // Refuse conflicting duplicates instead of listing both.
+    for pair in entries.windows(2) {
+        if pair[0].test_id == pair[1].test_id && pair[0].priority != pair[1].priority {
+            panic!(
+                "conflicting priority registrations for `{}`",
+                pair[0].test_id
+            );
+        }
+    }
+    entries.dedup();
+    entries
 }

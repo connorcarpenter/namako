@@ -283,11 +283,11 @@ steps!(given, when, then);
 
 /// Declare a test's scheduling priority: `high`, `normal`, or `low`.
 ///
-/// The annotated function is kept unchanged; its bare name and priority are
-/// registered in the engine's `inventory` listing so a test binary can
-/// report every declared priority in its manifest without running any
-/// test. Unannotated tests are `normal` by absence. An unknown priority
-/// name is a compile error.
+/// The annotated function is kept unchanged; its module path and priority
+/// are registered in the engine's `inventory` listing, which a test binary
+/// can enumerate (`priority::registered_priorities`) to report declared
+/// priorities in its manifest without running any test. Unannotated tests
+/// are `normal` by absence. An unknown priority name is a compile error.
 ///
 /// # Example
 ///

@@ -45,15 +45,17 @@ without running any test to learn it (rollout step 1 of
 `plan/TEST_PRIORITY.md`).
 
 - Rust: `#[namako_engine::priority(high|normal|low)]` on the test function
-  registers the bare function name and priority in the engine's `inventory`
-  listing; an unregistered test is `normal` by absence. An unknown name
-  (`#[namako_engine::priority(urgent)]`) is a compile error.
+  registers its full module path and priority in the engine's `inventory`
+  listing; an unregistered test is `normal` by absence. Conflicting
+  registrations for one test are refused when the manifest is built. An
+  unknown name (`#[namako_engine::priority(urgent)]`) is a compile error.
 - Gherkin: `@priority-high`, `@priority-normal`, `@priority-low` tags,
-  innermost-wins (scenario > rule > feature), untagged = `normal`. An
-  unknown `@priority-*` tag is a `namako lint` error, never a silent
-  `normal`.
+  innermost-wins (scenario > rule > feature), untagged = `normal`.
+  Conflicting priority tags in one scope, an unknown `@priority-*` tag, and
+  any `@priority-*` tag on an Examples block are `namako lint` errors, never
+  a silent `normal`.
 - Manifest: the adapter registry carries `test_priorities`
-  (`[{test_id, priority}]`; Rust id = function name, scenario id =
+  (`[{test_id, priority}]`; Rust id = full module path, scenario id =
   `<feature name>::<scenario name>`), reported without running tests and
   excluded from `step_registry_hash` like `custom_parameters`.
 

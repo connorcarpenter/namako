@@ -1,6 +1,6 @@
 //! Expansion for `#[namako_engine::priority(...)]`: keep the annotated item
 //! unchanged and register its test priority in the engine's `inventory`
-//! listing, keyed by bare function name.
+//! listing, keyed by full module path.
 
 use proc_macro2::TokenStream;
 use quote::quote;
@@ -34,7 +34,13 @@ pub(crate) fn priority(args: TokenStream, input: TokenStream) -> syn::Result<Tok
         #[automatically_derived]
         ::namako_engine::codegen::submit! {
             ::namako_engine::priority::PriorityRegistration {
-                test_id: ::std::stringify!(#func_name),
+                // Full module path (the libtest `--list` form), so same-named
+                // tests in different modules never collide.
+                test_id: ::std::concat!(
+                    ::std::module_path!(),
+                    "::",
+                    ::std::stringify!(#func_name)
+                ),
                 priority: #priority,
             }
         }

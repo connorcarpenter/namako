@@ -65,7 +65,7 @@ namako_codegen = { version = "=0.1.0", path = "../codegen", optional = true }
 cucumber-expressions = { version = "0.5", features = ["into-regex"], optional = true }
 inventory = { version = "0.3", optional = true }
 
-# "libtest" and "npap" features dependencies.
+# Unconditional: the priority manifest types serialize in every build.
 serde = { version = "1.0.157", features = ["derive"] }
 serde_json = { version = "1.0.18", optional = true }
 

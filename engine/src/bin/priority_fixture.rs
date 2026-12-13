@@ -39,20 +39,34 @@ fn main() {
         "usage: priority_fixture manifest"
     );
 
+    namako_engine::priority::validate_source(FEATURE).expect("fixture tags validate");
     let feature = gherkin::Feature::parse(FEATURE, gherkin::GherkinEnv::default())
         .expect("fixture feature parses");
 
-    let mut test_priorities: Vec<namako_engine::priority::TestPriorityEntry> =
-        ["rust_high", "rust_normal", "rust_low", "rust_untagged"]
-            .into_iter()
-            .map(|test_id| namako_engine::priority::TestPriorityEntry {
-                priority: namako_engine::priority::lookup(test_id),
-                test_id: test_id.to_owned(),
-            })
-            .collect();
+    // Registered Rust tests come from the inventory listing; the untagged
+    // test is this fixture's own `--list` equivalent, resolved through
+    // `lookup` (normal by absence).
+    let mut test_priorities = namako_engine::priority::registered_priorities();
+    test_priorities.push(namako_engine::priority::TestPriorityEntry {
+        test_id: "priority_fixture::rust_untagged".to_owned(),
+        priority: namako_engine::priority::lookup("priority_fixture::rust_untagged"),
+    });
     test_priorities.extend(namako_engine::priority::scenario_priorities(&feature));
 
-    let mut registry = namako_engine::npap::SemanticStepRegistry::new_with_params(vec![], vec![]);
+    let binding = namako_engine::npap::SemanticBinding {
+        binding_id: namako_engine::npap::generate_binding_id("Given", "a step"),
+        kind: "Given".to_owned(),
+        expression: "a step".to_owned(),
+        signature: namako_engine::npap::BindingSignature {
+            captures_arity: 0,
+            accepts_docstring: false,
+            accepts_datatable: false,
+        },
+        impl_hash: "impl:a step".to_owned(),
+        source_symbol: None,
+    };
+    let mut registry =
+        namako_engine::npap::SemanticStepRegistry::new_with_params(vec![binding], vec![]);
     registry.test_priorities = test_priorities;
     println!(
         "{}",
