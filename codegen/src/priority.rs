@@ -12,7 +12,7 @@ use syn::{ItemFn, parse2};
 ///
 /// Returns a compile error on an unknown priority name or a non-function
 /// item: a misspelled priority must never silently schedule as `normal`.
-pub fn priority(args: TokenStream, input: TokenStream) -> syn::Result<TokenStream> {
+pub(crate) fn priority(args: TokenStream, input: TokenStream) -> syn::Result<TokenStream> {
     let name: syn::Ident = parse2(args)?;
     let priority = match name.to_string().as_str() {
         "high" => quote!(::namako_engine::priority::TestPriority::High),

@@ -68,8 +68,10 @@ pub struct TestPriorityEntry {
     pub priority: TestPriority,
 }
 
-/// Tag prefix introducing a priority declaration: `@priority-<name>`.
-pub const PRIORITY_TAG_PREFIX: &str = "@priority-";
+/// Tag prefix introducing a priority declaration. In source the tag is
+/// written `@priority-<name>`; the gherkin parser stores tags without the
+/// leading `@`, so both forms are accepted here.
+pub const PRIORITY_TAG_PREFIX: &str = "priority-";
 
 /// Priority declared by one tag list, innermost scope only.
 ///
@@ -78,7 +80,8 @@ pub const PRIORITY_TAG_PREFIX: &str = "@priority-";
 fn declared_priority(tags: &[String]) -> Result<Option<TestPriority>, String> {
     let mut declared = None;
     for tag in tags {
-        if let Some(name) = tag.strip_prefix(PRIORITY_TAG_PREFIX) {
+        let bare = tag.strip_prefix('@').unwrap_or(tag);
+        if let Some(name) = bare.strip_prefix(PRIORITY_TAG_PREFIX) {
             declared = Some(TestPriority::from_str(name).map_err(|e| format!("{tag}: {e}"))?);
         }
     }
