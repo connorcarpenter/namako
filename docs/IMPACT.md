@@ -9,18 +9,19 @@ UNKNOWN.
 Each package's check edges start at its declared owned path root, such as
 `engine/`. Clerc derives the typed package fan-out from those roots. A source
 change therefore selects both the package's tests and its reverse dependencies;
-the three static floors alone are not sufficient qualification for Rust changes.
+the two static floors alone are not sufficient qualification for Rust changes.
 
-The policy declares 20 checks: 3 R0, 3 R1, 10 R2, 2 R3 and 2 off-path benchmark
+The policy declares 20 checks: 2 R0, 4 R1, 10 R2, 2 R3 and 2 off-path benchmark
 targets. Cargo metadata exposes 18 test-bearing targets. Four are explicitly
 unchecked because they contain no runtime tests: the `minimal_ctx` compile
 fixture, `test_utils` helper, benchmark fixture library and `skill-tool`
 binary. Strict all-target Clippy compiles them; they provide no independent
 test coverage.
 
-- R0: the maintained owned-file formatter, strict workspace Clippy and
-  strict all-feature engine Clippy. All three are always selected.
-- R1: engine logic with NPAP enabled, code generation logic, and CLI logic.
+- R0: the maintained owned-file formatter and strict workspace Clippy.
+  Both are always selected.
+- R1: strict all-feature engine Clippy, engine logic with NPAP enabled,
+  code generation logic, and CLI logic.
   The CLI route excludes the nine freshness tests that launch Git or wait
   on a real remote timeout.
 - R2: the eight engine integration targets, with NPAP/libtest enabled,
