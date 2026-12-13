@@ -19,6 +19,8 @@ use std::fmt::{self, Display, Formatter};
 
 use serde::Serialize;
 use serde_json::Value;
+
+use crate::priority::TestPriorityEntry;
 use unicode_normalization::UnicodeNormalization as _;
 
 /// The v1 hash contract version identifier.
@@ -444,7 +446,7 @@ pub struct SemanticStepRegistry {
     /// reprioritizing a test does not change step bindings. Defaults to
     /// empty (every test normal).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub test_priorities: Vec<crate::priority::TestPriorityEntry>,
+    pub test_priorities: Vec<TestPriorityEntry>,
 }
 
 impl SemanticStepRegistry {

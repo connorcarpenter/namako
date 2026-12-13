@@ -26,32 +26,32 @@ fn fixture_manifest() -> namako_engine::npap::SemanticStepRegistry {
 #[test]
 fn manifest_lists_all_five_priorities() {
     let registry = fixture_manifest();
-    let listed: BTreeMap<&str, namako_engine::priority::TestPriority> = registry
+    let listed: BTreeMap<&str, namako_engine::priority::Level> = registry
         .test_priorities
         .iter()
         .map(|entry| (entry.test_id.as_str(), entry.priority))
         .collect();
 
-    let expected: BTreeMap<&str, namako_engine::priority::TestPriority> = [
+    let expected: BTreeMap<&str, namako_engine::priority::Level> = [
         (
             "priority_fixture::rust_high",
-            namako_engine::priority::TestPriority::High,
+            namako_engine::priority::Level::High,
         ),
         (
             "priority_fixture::rust_normal",
-            namako_engine::priority::TestPriority::Normal,
+            namako_engine::priority::Level::Normal,
         ),
         (
             "priority_fixture::rust_low",
-            namako_engine::priority::TestPriority::Low,
+            namako_engine::priority::Level::Low,
         ),
         (
             "priority_fixture::rust_untagged",
-            namako_engine::priority::TestPriority::Normal,
+            namako_engine::priority::Level::Normal,
         ),
         (
             "Priority fixture::slow path",
-            namako_engine::priority::TestPriority::Low,
+            namako_engine::priority::Level::Low,
         ),
     ]
     .into_iter()

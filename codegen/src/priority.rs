@@ -15,9 +15,9 @@ use syn::{ItemFn, parse2};
 pub(crate) fn priority(args: TokenStream, input: TokenStream) -> syn::Result<TokenStream> {
     let name: syn::Ident = parse2(args)?;
     let priority = match name.to_string().as_str() {
-        "high" => quote!(::namako_engine::priority::TestPriority::High),
-        "normal" => quote!(::namako_engine::priority::TestPriority::Normal),
-        "low" => quote!(::namako_engine::priority::TestPriority::Low),
+        "high" => quote!(::namako_engine::priority::Level::High),
+        "normal" => quote!(::namako_engine::priority::Level::Normal),
+        "low" => quote!(::namako_engine::priority::Level::Low),
         other => {
             return Err(syn::Error::new(
                 name.span(),
@@ -33,7 +33,7 @@ pub(crate) fn priority(args: TokenStream, input: TokenStream) -> syn::Result<Tok
 
         #[automatically_derived]
         ::namako_engine::codegen::submit! {
-            ::namako_engine::priority::PriorityRegistration {
+            ::namako_engine::priority::Registration {
                 // Full module path (the libtest `--list` form), so same-named
                 // tests in different modules never collide.
                 test_id: ::std::concat!(
