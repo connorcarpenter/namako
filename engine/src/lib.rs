@@ -6,7 +6,11 @@
 #![cfg_attr(any(doc, test), doc = include_str!("../README.md"))]
 #![cfg_attr(not(any(doc, test)), doc = env!("CARGO_PKG_NAME"))]
 #![deny(nonstandard_style, rustdoc::all, trivial_casts, trivial_numeric_casts)]
-#![forbid(non_ascii_idents, unsafe_code)]
+#![forbid(non_ascii_idents)]
+// unsafe_code is denied (not forbidden) so the one required unsafe item
+// can carry a scoped #[expect(unsafe_code, reason = ...)] per the repo
+// lint law (AGENTS.md, rung 2).
+#![deny(unsafe_code)]
 #![warn(
     clippy::absolute_paths,
     clippy::allow_attributes,
@@ -155,6 +159,7 @@ pub(crate) mod future;
 mod namako;
 pub mod parser;
 pub mod priority;
+pub mod proves;
 pub mod runner;
 pub mod step;
 pub mod tag;
@@ -177,7 +182,7 @@ pub mod tracing;
 pub use gherkin;
 #[cfg(feature = "macros")]
 #[doc(inline)]
-pub use namako_codegen::{Parameter, World, given, priority, then, when};
+pub use namako_codegen::{Parameter, World, given, priority, proves, then, when};
 
 #[cfg(feature = "macros")]
 #[doc(inline)]

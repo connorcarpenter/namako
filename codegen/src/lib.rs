@@ -153,6 +153,7 @@ mod attribute;
 mod npap;
 mod parameter;
 mod priority;
+mod proves;
 mod world;
 
 // TODO: Remove once tests run without complains about it.
@@ -298,6 +299,21 @@ steps!(given, when, then);
 #[proc_macro_attribute]
 pub fn priority(args: TokenStream, input: TokenStream) -> TokenStream {
     priority::priority(args.into(), input.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Declare the spec clauses a test proves:
+/// `#[namako_engine::proves("repo.area.1", "repo.area.2")]`.
+///
+/// The annotated function is kept unchanged; its module path and clause
+/// list are registered in the engine's `inventory` listing, which a
+/// test binary reports (`proves::registered_claims`, or the
+/// `--namako-claims` dump) without running any test. Unannotated tests
+/// claim nothing by absence. An empty clause list is a compile error.
+#[proc_macro_attribute]
+pub fn proves(args: TokenStream, input: TokenStream) -> TokenStream {
+    proves::proves(args.into(), input.into())
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

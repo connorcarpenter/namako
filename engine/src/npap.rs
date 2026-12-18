@@ -21,6 +21,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::priority::TestPriorityEntry;
+use crate::proves::TestProvesEntry;
 use unicode_normalization::UnicodeNormalization as _;
 
 /// The v1 hash contract version identifier.
@@ -447,6 +448,13 @@ pub struct SemanticStepRegistry {
     /// empty (every test normal).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub test_priorities: Vec<TestPriorityEntry>,
+    /// Declared proves claims (Whetstone tool 1, `nydus-lxp`).
+    ///
+    /// Not included in `step_registry_hash`, like `test_priorities`:
+    /// re-claiming a clause does not change step bindings. Defaults to
+    /// empty (no test claims any clause).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub test_proves: Vec<TestProvesEntry>,
 }
 
 impl SemanticStepRegistry {
@@ -500,11 +508,12 @@ impl SemanticStepRegistry {
             bindings,
             custom_parameters,
             test_priorities: Vec::new(),
+            test_proves: Vec::new(),
         }
     }
 }
 
-/// Helper struct for computing registry hash (excludes `step_registry_hash`, `custom_parameters`, and `test_priorities`).
+/// Helper struct for computing registry hash (excludes `step_registry_hash`, `custom_parameters`, `test_priorities`, and `test_proves`).
 #[derive(Serialize)]
 struct RegistryForHashing<'a> {
     /// Protocol version echoed from [`NPAP_VERSION`].

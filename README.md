@@ -24,6 +24,26 @@ namako gate -a "<adapter command>"
 ## Removed / not wanted
 
 - **Tesaki**: a second orchestrator; retired Nov 1, 2026 by Usher (King) on fleet doctrine; it was dormant since May. Its instructions, install steps and CLI section were removed from this repo. Fleet dispatch is Nydus, execution is Fabro, selection is Clerc. Restore from git history only if Connor says Tesaki is wanted.
+- **Cross-repo clause-id discovery (proves v1)**: refused by the lxp design (ambry `plan/WHETSTONE.md` §1–2). A clause id validates only against the spec files given to that lint run; there is no cross-repo registry to consult.
+
+## Proves claims
+
+A test names the spec clauses it proves, so a clause with no test and a
+test proving a clause twice are both visible (Whetstone tool 1,
+`nydus-lxp`). A clause id is `<repo>.<area>.<n>`, written as a heading
+anchor in the repo's spec Markdown, for example `## glot.seat-resolve.3`.
+
+- Rust: `#[namako_engine::proves("glot.seat-resolve.3")]` on the test.
+  The inventory registration survives migration to a namako scenario
+  unchanged: the scenario carries `@proves-glot.seat-resolve.3` instead.
+- A test binary invoked with `--namako-claims` prints its registered
+  claims as a JSON array and exits 0 before libtest sees the flag
+  (an init-time hook; Linux only). Clerc reads claims this way.
+- The NPAP adapter manifest reports both surfaces in `test_proves`,
+  excluded from the step-registry hash like `test_priorities`.
+- `namako lint --spec <file>…` refuses any claimed id the given specs
+  do not define, naming the id and its claimant; `--claims-binary
+  <test-binary>` validates that binary's Rust claims the same way.
 
 ## Repository Structure
 

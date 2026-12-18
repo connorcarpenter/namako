@@ -42,6 +42,18 @@ pub struct LintArgs {
     /// Print verbose output.
     #[arg(short, long, default_value = "false")]
     pub verbose: bool,
+
+    /// Spec Markdown files defining clause ids (`<repo>.<area>.<n>`
+    /// heading anchors). Repeatable. When given, every `@proves-*`
+    /// scenario claim and every Rust claim from `--claims-binary` must
+    /// be defined by these files or lint refuses it by name.
+    #[arg(long = "spec")]
+    pub specs: Vec<PathBuf>,
+
+    /// Test binary to dump proves claims from (invoked with
+    /// `--namako-claims`). Requires `--spec`.
+    #[arg(long = "claims-binary")]
+    pub claims_binary: Option<PathBuf>,
 }
 
 /// Run the lint command.
@@ -78,6 +90,15 @@ pub fn run(args: LintArgs) -> Result<()> {
     for (path, content) in &features {
         namako_engine::priority::validate_source(content)
             .map_err(|e| anyhow::anyhow!("Invalid priority tag in {path}: {e}"))?;
+    }
+
+    // Step 2.6: Validate proves claims against the spec clause set
+    // (undefined id is a lint error naming the id and its claimant).
+    if args.claims_binary.is_some() && args.specs.is_empty() {
+        bail!("--claims-binary requires at least one --spec file");
+    }
+    if !args.specs.is_empty() {
+        validate_proves_claims(&args, &features)?;
     }
 
     // Step 3: Fetch adapter manifest
@@ -173,6 +194,61 @@ pub fn run(args: LintArgs) -> Result<()> {
     }
 
     Ok(())
+}
+
+/// Validate proves claims (scenario tags and, when `--claims-binary`
+/// is given, the binary's `--namako-claims` dump) against the clause
+/// ids defined by the `--spec` files.
+fn validate_proves_claims(args: &LintArgs, features: &[(String, String)]) -> Result<()> {
+    let mut sources = Vec::with_capacity(args.specs.len());
+    for spec in &args.specs {
+        sources.push(
+            std::fs::read_to_string(spec)
+                .with_context(|| format!("Failed to read spec file {}", spec.display()))?,
+        );
+    }
+    let source_refs: Vec<&str> = sources.iter().map(String::as_str).collect();
+    let defined = namako_engine::proves::defined_clauses(&source_refs);
+
+    let mut entries = Vec::new();
+    for (path, content) in features {
+        namako_engine::proves::validate_source(content)
+            .map_err(|e| anyhow::anyhow!("Invalid proves tag in {path}: {e}"))?;
+        let feature = namako_engine::gherkin::Feature::parse(
+            content,
+            namako_engine::gherkin::GherkinEnv::default(),
+        )
+        .with_context(|| format!("Feature does not parse: {path}"))?;
+        entries.extend(namako_engine::proves::scenario_claims(&feature));
+    }
+    if let Some(binary) = &args.claims_binary {
+        entries.extend(fetch_claims_dump(binary)?);
+    }
+
+    namako_engine::proves::validate_proves_ids(&defined, &entries)
+        .map_err(|e| anyhow::anyhow!("Proves validation failed: {e}"))?;
+    Ok(())
+}
+
+/// Run a test binary with `--namako-claims` and parse its claims dump.
+fn fetch_claims_dump(binary: &Path) -> Result<Vec<namako_engine::proves::TestProvesEntry>> {
+    let output = Command::new(binary)
+        .arg(namako_engine::proves::CLAIMS_FLAG)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output()
+        .with_context(|| format!("Failed to execute claims binary {}", binary.display()))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        bail!(
+            "Claims binary {} failed (exit {}): {}",
+            binary.display(),
+            output.status.code().unwrap_or(-1),
+            stderr
+        );
+    }
+    serde_json::from_slice(&output.stdout)
+        .with_context(|| format!("Failed to parse claims dump from {}", binary.display()))
 }
 
 /// Discover all `.feature` files under the given directory.

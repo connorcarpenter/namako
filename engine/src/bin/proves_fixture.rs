@@ -41,8 +41,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     namako_engine::proves::validate_source(FEATURE).map_err(std::io::Error::other)?;
     let feature = gherkin::Feature::parse(FEATURE, gherkin::GherkinEnv::default())?;
 
-    let mut test_proves = namako_engine::proves::registered_proves();
-    test_proves.extend(namako_engine::proves::scenario_proves(&feature));
+    let mut test_proves = namako_engine::proves::registered_claims();
+    test_proves.extend(namako_engine::proves::scenario_claims(&feature));
 
     let binding = namako_engine::npap::SemanticBinding {
         binding_id: namako_engine::npap::generate_binding_id("Given", "a step"),

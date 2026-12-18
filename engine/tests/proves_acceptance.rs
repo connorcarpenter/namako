@@ -25,7 +25,8 @@ const SPEC: &str = "\
 The fixture behavior.
 ";
 
-fn claims_dump() -> Result<Vec<namako_engine::proves::TestProvesEntry>, Box<dyn std::error::Error>> {
+fn claims_dump() -> Result<Vec<namako_engine::proves::TestProvesEntry>, Box<dyn std::error::Error>>
+{
     let output = Command::new(env!("CARGO_BIN_EXE_proves_fixture"))
         .arg("--namako-claims")
         .output()?;
@@ -79,7 +80,10 @@ fn manifest_reports_both_claims() -> Result<(), Box<dyn std::error::Error>> {
 fn validation_refuses_undefined_rust_claim_by_name_and_passes_scenario()
 -> Result<(), Box<dyn std::error::Error>> {
     let defined = namako_engine::proves::defined_clauses(&[SPEC]);
-    assert!(defined.contains("fx.a.1"), "spec defines fx.a.1: {defined:?}");
+    assert!(
+        defined.contains("fx.a.1"),
+        "spec defines fx.a.1: {defined:?}"
+    );
 
     // Rust claims: fx.a.9 is undefined and must refuse by name.
     let dump = claims_dump()?;
@@ -92,7 +96,7 @@ fn validation_refuses_undefined_rust_claim_by_name_and_passes_scenario()
         "Feature: F\n\n  @proves-fx.a.1\n  Scenario: claimed path\n    Given a step\n",
         gherkin::GherkinEnv::default(),
     )?;
-    let scenario_entries = namako_engine::proves::scenario_proves(&feature);
+    let scenario_entries = namako_engine::proves::scenario_claims(&feature);
     namako_engine::proves::validate_proves_ids(&defined, &scenario_entries)?;
     Ok(())
 }
