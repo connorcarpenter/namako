@@ -88,6 +88,11 @@ name = "priority_fixture"
 path = "src/bin/priority_fixture.rs"
 required-features = ["macros", "npap"]
 
+[[bin]]
+name = "proves_fixture"
+path = "src/bin/proves_fixture.rs"
+required-features = ["macros", "npap"]
+
 [[test]]
 name = "libtest"
 required-features = ["libtest"]
@@ -98,6 +103,10 @@ required-features = ["macros"]
 
 [[test]]
 name = "priority_manifest"
+required-features = ["macros", "npap"]
+
+[[test]]
+name = "proves_acceptance"
 required-features = ["macros", "npap"]
 
 [[test]]
